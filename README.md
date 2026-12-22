@@ -5,7 +5,7 @@ Publicación: https://link-estudio-video.gonzalogaraymunoz.workers.dev/
 ## Decisión vigente de Gonzalo
 «No, cuando llegamos a esa etapa salta la notificación en Slack donde tú tomas el caso y lo realizas con toda la instrucción que llevamos hasta ahí».
 
-- Etapa 8: **Preparar aviso** descarga `<nombre-video>-aviso-prod-audiovisual.zip`.
+- Etapa 8: **Guardar etapa** descarga `<nombre-video>-aviso-prod-audiovisual.zip`.
 - Contiene proyecto.json completo (las diez instrucciones, parámetros, archivos de entrada embebidos y análisis guardados), AVISO-SLACK.txt, archivos.json y archivos por etapa. Los textos derivados se marcan como tales.
 - Usuario publica el texto y adjunta ZIP en #prod-audiovisual (C0CUS7U2P4Z), un hilo por video. Instinct realiza el render y devuelve los videos a ese hilo.
 - El Worker no tiene credencial Slack ni publica el aviso. No hay webhook, dispatch, token GitHub ni render automático. El estado se registra manualmente tras confirmación: avisado, en curso, listo. Descargar ZIP no implica avisado.
@@ -32,10 +32,9 @@ Fuente: instrucción de Gonzalo en INSTINTO: subir archivos y links e introducir
 - Etapa 8 hereda el caso. Guardar etapa descarga el mismo ZIP con proyecto.json, archivos.json, AVISO-SLACK.txt, originales por etapa y MATERIAL-POR-ETAPA.txt. Publicación manual en #prod-audiovisual, un hilo por video, sin credencial Slack.
 - No se agregaron servicios, credenciales ni ejecución automática de render. El workflow y motor no se modificaron.
 
-## Webhook de Slack · 22/12/2026
-Fuente: autorización de Gonzalo en INSTINTO para añadir el webhook entrante opcional en Avanzado.
+## Corrección · 22/12/2026
+Fuente: encargo de Gonzalo en INSTINTO: «Guardar corrección» debe guardar en el proyecto local sin token ni servidor; el webhook queda descartado y el aviso lo pone Instinct cuando toma el caso.
 
-- Configuración en el campo enmascarado «Webhook de Slack». Guardar requiere el token existente del Worker; nunca devuelve el valor. Se cifra con AES-GCM usando una clave derivada del secreto existente y se guarda de forma independiente de los proyectos en VIDEO_KV. Si se rota el secreto raíz, volver a configurar el webhook.
-- La etapa 8 descarga el ZIP y, con webhook configurado y token conectado, envía el aviso al canal fijado al crear el webhook. El ZIP se adjunta manualmente al hilo; un webhook entrante no sube archivos ni devuelve el permalink. Registro del enlace y del resto de estados manual.
-- HTTP 200 y respuesta `ok` confirman aviso. Resultado incierto: revisar Slack, no reenviar automáticamente. Registro por proyecto para evitar duplicados en uso normal; KV es eventualmente consistente y no garantiza exclusión atómica de envíos concurrentes. Sin webhook, flujo manual anterior. No se añadieron credenciales aparte del webhook que Gonzalo introducirá, ni servicios nuevos.
-- Configuración y notificación probadas de forma local con datos ficticios; no se envió mensaje de prueba en Slack ni se accedió a un webhook real.
+- Guardar corrección persiste en IndexedDB el esquema y la nota de cada etapa, sin confirmación adicional, y admite campo = valor por línea o separado por barras. Los valores técnicos válidos se aplican; si el mapeo falla se conserva el esquema y se indica el error.
+- Se retiran campo, botón, configuración y endpoints automáticos de webhook. Se mantiene la entrega manual con el ZIP y un hilo por video. Las diez etapas, la previa, el archivo KV opcional y el motor no se modifican.
+- Verificado en producción: guardado de la etapa 1, persistencia al recargar, descarga ZIP y lectura de proyecto.json con estado analizado, cuatro valores y nota de prueba. No se publicó ningún aviso.
