@@ -31,3 +31,11 @@ Fuente: instrucción de Gonzalo en INSTINTO: subir archivos y links e introducir
 - Parámetros técnicos anteriores en desplegable cerrado. Estado de esquema: sin material, listo para Instinct, con esquema. Las respuestas reales y las correcciones se conservan, los valores compatibles alimentan los campos técnicos; los demás se incluyen en el contrato.
 - Etapa 8 hereda el caso. Guardar etapa descarga el mismo ZIP con proyecto.json, archivos.json, AVISO-SLACK.txt, originales por etapa y MATERIAL-POR-ETAPA.txt. Publicación manual en #prod-audiovisual, un hilo por video, sin credencial Slack.
 - No se agregaron servicios, credenciales ni ejecución automática de render. El workflow y motor no se modificaron.
+
+## Webhook de Slack · 22/12/2026
+Fuente: autorización de Gonzalo en INSTINTO para añadir el webhook entrante opcional en Avanzado.
+
+- Configuración en el campo enmascarado «Webhook de Slack». Guardar requiere el token existente del Worker; nunca devuelve el valor. Se cifra con AES-GCM usando una clave derivada del secreto existente y se guarda de forma independiente de los proyectos en VIDEO_KV. Si se rota el secreto raíz, volver a configurar el webhook.
+- La etapa 8 descarga el ZIP y, con webhook configurado y token conectado, envía el aviso al canal fijado al crear el webhook. El ZIP se adjunta manualmente al hilo; un webhook entrante no sube archivos ni devuelve el permalink. Registro del enlace y del resto de estados manual.
+- HTTP 200 y respuesta `ok` confirman aviso. Resultado incierto: revisar Slack, no reenviar automáticamente. Registro por proyecto para evitar duplicados en uso normal; KV es eventualmente consistente y no garantiza exclusión atómica de envíos concurrentes. Sin webhook, flujo manual anterior. No se añadieron credenciales aparte del webhook que Gonzalo introducirá, ni servicios nuevos.
+- Configuración y notificación probadas de forma local con datos ficticios; no se envió mensaje de prueba en Slack ni se accedió a un webhook real.
