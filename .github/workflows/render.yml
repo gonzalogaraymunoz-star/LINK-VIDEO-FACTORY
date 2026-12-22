@@ -1,0 +1,33 @@
+name: Render LINK
+on:
+  workflow_dispatch:
+    inputs:
+      envio:
+        description: ID del envío del Worker
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ENVIO: ${{ inputs.envio }}
+      WORKER_TOKEN: ${{ secrets.LINK_VIDEO_RENDER_TOKEN }}
+      WORKER_URL: https://link-estudio-video.gonzalogaraymunoz.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar motor
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - name: Render y devolución al proyecto
+        run: python render.py
+      - name: Registrar error
+        if: failure()
+        run: |
+          if [[ -n "$WORKER_TOKEN" ]]; then
+            curl --fail-with-body -sS -X POST "$WORKER_URL/api/envios/$ENVIO/render" -H "Authorization: Bearer $WORKER_TOKEN" -H "Content-Type: application/json" --data '{"estado":"error","nota":"GitHub Actions terminó con error. Revisa la ejecución."}' >/dev/null || true
+          fi
