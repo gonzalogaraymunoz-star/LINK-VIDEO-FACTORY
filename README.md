@@ -1,24 +1,18 @@
-# LINK Estudio de video — 22/12/2026
+# LINK Estudio de video · 22/12/2026
 
 Publicación: https://link-estudio-video.gonzalogaraymunoz.workers.dev/
 
-Worker: link-estudio-video. KV: LINK_ESTUDIO_VIDEO_ENVIOS (binding VIDEO_KV). Sin R2 ni Containers.
+## Decisión vigente de Gonzalo
+«No, cuando llegamos a esa etapa salta la notificación en Slack donde tú tomas el caso y lo realizas con toda la instrucción que llevamos hasta ahí».
 
-## Secretos (no guardar valores en GitHub)
-- Cloudflare Worker: LINK_VIDEO_API_TOKEN (Bearer de navegador e Instinct); GITHUB_TOKEN (fine-grained PAT, repo LINK-VIDEO-FACTORY, Actions write); LINK_VIDEO_RENDER_TOKEN (clave de callback dedicada); SLACK_BOT_TOKEN (opcional, chat:write y acceso a C0CUS7U2P4Z).
-- GitHub Actions: LINK_VIDEO_RENDER_TOKEN debe coincidir con el del Worker. No usar el token maestro en Actions.
-- En el navegador: Conectar token; conserva el token en sessionStorage, no en proyecto.json. Para recuperar o compartir acceso, reemplazar secret en Cloudflare y configurar Instinct por canal seguro.
+- Etapa 8: **Preparar aviso** descarga `<nombre-video>-aviso-prod-audiovisual.zip`.
+- Contiene proyecto.json completo (las diez instrucciones, parámetros, archivos de entrada embebidos y análisis guardados), AVISO-SLACK.txt, archivos.json y archivos por etapa. Los textos derivados se marcan como tales.
+- Usuario publica el texto y adjunta ZIP en #prod-audiovisual (C0CUS7U2P4Z), un hilo por video. Instinct realiza el render y devuelve los videos a ese hilo.
+- El Worker no tiene credencial Slack ni publica el aviso. No hay webhook, dispatch, token GitHub ni render automático. El estado se registra manualmente tras confirmación: avisado, en curso, listo. Descargar ZIP no implica avisado.
+- Etapas 9 y 10 contienen configuración de formatos y publicación; si todavía no están aplicadas, se incluyen los valores e instrucciones actuales señalando esa condición.
 
-## API
-Authorization: Bearer <token>
-- POST /api/envios: proyecto, etapa (1–10), instruccion, parametros, archivos [{nombre,tipo,tamano,base64}]. Para etapa 8 o 9: proyecto_json y configs.
-- GET /api/envios?proyecto=<id>&estado=pendiente (o analizado, omitir estado para todos). Pagina con cursor.
-- POST /api/envios/<id>/respuesta: parametros, nota, autor.
-- GET /api/envios/<id>/archivo/<id archivo>: recupera base64 y metadata.
-- Render: GET /api/envios/<id>/proyecto; POST /api/envios/<id>/render; POST /api/envios/<id>/resultado. Token de callback dedicado para escrituras de render.
+## Piezas disponibles, fuera del flujo
+`motor.html`, `render.py` y `.github/workflows/render.yml` se conservan sin cambios como piezas históricas. El workflow anterior **ya no está integrado** con la aplicación y no debe ejecutarse como parte de este flujo. Sus endpoints de retorno de render están retirados.
 
-## Límites
-18 MiB de archivos originales por envío y por archivo de salida; KV 25 MiB por valor (base64). KV Free: 1 GB compartido total, 1000 escrituras y 1000 listas/día, 100000 lecturas/día. Consistencia eventual. No almacenar archivos personales sensibles sin autorización.
-
-## Estado
-La aplicación mantiene 10 etapas y previa local. Se guarda primero el envío. Slack queda no_configurado si no hay credencial. Render en cola únicamente si GitHub acepta el dispatch. Sin GITHUB_TOKEN no se dispara: error visible. El workflow reutiliza la composición Canvas, produce MP4 con ffmpeg y devuelve los videos/portadas; si resultado supera 18 MiB, informa error y debe reducirse duración o resolución. No se ha verificado el workflow de punta a punta sin las credenciales.
+## Archivo KV opcional
+El Worker conserva LINK_ESTUDIO_VIDEO_ENVIOS y el token existente LINK_VIDEO_API_TOKEN solo para consultar y archivar etapas distintas de 8. El ZIP local funciona sin token. No se añadieron credenciales, servicios ni almacenamiento R2.
